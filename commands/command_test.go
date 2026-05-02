@@ -126,3 +126,25 @@ func TestMarkFile(t *testing.T) {
 	_, marked = newState.MarkedFiles[folder.Files[0]]
 	assert.False(t, marked)
 }
+
+func TestMarkMovesSelectionDown(t *testing.T) {
+	folder := files.NewTestFolder("a", files.NewTestFile("b", 50), files.NewTestFile("c", 50))
+	initialState := State{
+		Folder:      folder,
+		Selected:    0,
+		MarkedFiles: make(map[*files.File]struct{}),
+	}
+	newState, _ := Mark{}.Execute(initialState)
+	assert.Equal(t, 1, newState.Selected, "Mark command didn't move Selected index down")
+}
+
+func TestMarkDoesntMoveSelectionPastLastFile(t *testing.T) {
+	folder := files.NewTestFolder("a", files.NewTestFile("b", 50))
+	initialState := State{
+		Folder:      folder,
+		Selected:    0,
+		MarkedFiles: make(map[*files.File]struct{}),
+	}
+	newState, _ := Mark{}.Execute(initialState)
+	assert.Equal(t, 0, newState.Selected, "Mark command moved Selected index past last file")
+}

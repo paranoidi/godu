@@ -105,5 +105,8 @@ func (m Mark) Execute(oldState State) (State, error) {
 	} else {
 		newState.MarkedFiles[selectedFile] = struct{}{}
 	}
+	if newState.Selected+1 < len(newState.Folder.Files) {
+		newState.Selected++
+	}
 	return newState, nil
 }
