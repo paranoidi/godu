@@ -30,17 +30,18 @@ func inactiveColumnTheme() columnTheme {
 	return theme
 }
 
-func newVisualState(state commands.State, screenHeight int) visualState {
-	return newVisualStateWithTheme(state, screenHeight, defaultColumnTheme())
+func newVisualState(state commands.State, screenHeight int, showIcons bool) visualState {
+	return newVisualStateWithTheme(state, screenHeight, defaultColumnTheme(), showIcons)
 }
 
-func newVisualStateWithTheme(state commands.State, screenHeight int, theme columnTheme) visualState {
-	lines := interactive.ReportFolder(state.Folder, state.MarkedFiles)
+func newVisualStateWithTheme(state commands.State, screenHeight int, theme columnTheme, showIcons bool) visualState {
+	lines := interactive.ReportFolderWithOptions(state.Folder, state.MarkedFiles, interactive.ReportOptions{Icons: showIcons})
 	xbound := 0
 	ybound := len(lines)
 	for index, line := range lines {
-		if len(line.Text)-1 > xbound {
-			xbound = len(line.Text) - 1
+		lineWidth := runewidth.StringWidth(string(line.Text)) - 1
+		if lineWidth > xbound {
+			xbound = lineWidth
 		}
 		lines[index] = line
 	}

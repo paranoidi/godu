@@ -3,6 +3,7 @@ package interactive
 import (
 	"testing"
 
+	"github.com/mattn/go-runewidth"
 	"github.com/stretchr/testify/assert"
 	"github.com/viktomas/godu/files"
 )
@@ -31,6 +32,25 @@ func TestPrintsEmptyDir(t *testing.T) {
 		{Text: []rune("    0B a/"), IsDir: true, NameStart: 7},
 	}
 	testFolderAgainstOutput(folder, marked, expected, t)
+}
+
+func TestReportFolderWithIcons(t *testing.T) {
+	marked := make(map[*files.File]struct{})
+	folder := files.NewTestFolder("b",
+		files.NewTestFile("main.go", 100),
+		files.NewTestFolder("src"),
+	)
+	fileIcon := iconForFile(folder.Files[0])
+	dirIcon := iconForFile(folder.Files[1])
+	filePrefix := "  100B " + fileIcon + " "
+	dirPrefix := "    0B " + dirIcon + " "
+	expected := []Line{
+		{Text: []rune(filePrefix + "main.go"), NameStart: runewidth.StringWidth(filePrefix)},
+		{Text: []rune(dirPrefix + "src/"), IsDir: true, NameStart: runewidth.StringWidth(dirPrefix)},
+	}
+
+	result := ReportFolderWithOptions(folder, marked, ReportOptions{Icons: true})
+	assert.Equal(t, expected, result)
 }
 
 func TestFiveCharSize(t *testing.T) {

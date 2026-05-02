@@ -9,18 +9,18 @@ import (
 	"github.com/viktomas/godu/interactive"
 )
 
-func interactiveFolder(s tcell.Screen, states chan commands.State, wg *sync.WaitGroup) {
+func interactiveFolder(s tcell.Screen, states chan commands.State, wg *sync.WaitGroup, showIcons bool) {
 	defer wg.Done()
 	for {
 		state, more := <-states
 		if !more {
 			break
 		}
-		printOptions(state, s)
+		printOptions(state, s, showIcons)
 	}
 }
 
-func printOptions(state commands.State, s tcell.Screen) {
+func printOptions(state commands.State, s tcell.Screen, showIcons bool) {
 	s.Clear()
 	outer := views.NewBoxLayout(views.Vertical)
 	inner := views.NewBoxLayout(views.Horizontal)
@@ -33,11 +33,11 @@ func printOptions(state commands.State, s tcell.Screen) {
 
 	middle := views.NewCellView()
 
-	middle.SetModel(newVisualState(state, innerWidgetHeight))
+	middle.SetModel(newVisualState(state, innerWidgetHeight, showIcons))
 	backState, err := commands.GoBack{}.Execute(state)
 	if err == nil {
 		backCell := views.NewCellView()
-		backCell.SetModel(newVisualStateWithTheme(backState, innerWidgetHeight, inactiveColumnTheme()))
+		backCell.SetModel(newVisualStateWithTheme(backState, innerWidgetHeight, inactiveColumnTheme(), showIcons))
 		back = backCell
 	} else {
 		back = newBlankPane()
@@ -45,7 +45,7 @@ func printOptions(state commands.State, s tcell.Screen) {
 	forthState, err := commands.Enter{}.Execute(state)
 	if err == nil {
 		forthCell := views.NewCellView()
-		forthCell.SetModel(newVisualStateWithTheme(forthState, innerWidgetHeight, inactiveColumnTheme()))
+		forthCell.SetModel(newVisualStateWithTheme(forthState, innerWidgetHeight, inactiveColumnTheme(), showIcons))
 		forth = forthCell
 	} else {
 		forth = newBlankPane()

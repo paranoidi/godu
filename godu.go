@@ -24,12 +24,13 @@ var goduVersion = "master"
 func main() {
 	limit := flag.Int64("l", 10, "show only files larger than limit (in MB)")
 	nullTerminate := flag.Bool("print0", false, "print null-terminated strings")
+	icons := flag.Bool("icons", false, "show file icons")
 	version := flag.Bool("v", false, "show version")
 	flag.Usage = func() {
-        fmt.Fprintf(os.Stderr, "Usage: godu [OPTION]... [DIRECTORY]\nShow disk usage under DIRECTORY (. by default) interactively.\n\nOptions:\n")
-        flag.PrintDefaults()
-        fmt.Fprintf(os.Stderr, "\nThe currently selected file/folder can be marked/unmarked with the space key. Upon exiting, godu prints all marked files/folders to stdout. You can further process them with commands like xargs.\n\nFor example:\n\n# Show information of selected files\ngodu -print0 | xargs -0 ls -l\n\n# Delete selected files\ngodu -print0 | xargs -0 rm -rf\n\n# Move selected files to 'tmp' directory\ngodu -print0 | xargs -0 -I _ mv _ tmp\n")
-    }
+		fmt.Fprintf(os.Stderr, "Usage: godu [OPTION]... [DIRECTORY]\nShow disk usage under DIRECTORY (. by default) interactively.\n\nOptions:\n")
+		flag.PrintDefaults()
+		fmt.Fprintf(os.Stderr, "\nThe currently selected file/folder can be marked/unmarked with the space key. Upon exiting, godu prints all marked files/folders to stdout. You can further process them with commands like xargs.\n\nFor example:\n\n# Show information of selected files\ngodu -print0 | xargs -0 ls -l\n\n# Delete selected files\ngodu -print0 | xargs -0 rm -rf\n\n# Move selected files to 'tmp' directory\ngodu -print0 | xargs -0 -I _ mv _ tmp\n")
+	}
 	flag.Parse()
 	if *version {
 		fmt.Printf("godu %s\n", goduVersion)
@@ -59,7 +60,7 @@ func main() {
 	var wg sync.WaitGroup
 	wg.Add(3)
 	go commands.StartProcessing(rootFolder, commandsChan, states, lastStateChan, &wg)
-	go interactiveFolder(s, states, &wg)
+	go interactiveFolder(s, states, &wg, *icons)
 	go parseCommand(s, commandsChan, &wg)
 	wg.Wait()
 	s.Fini()

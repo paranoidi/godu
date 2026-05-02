@@ -3,6 +3,7 @@ package interactive
 import (
 	"fmt"
 
+	"github.com/mattn/go-runewidth"
 	"github.com/viktomas/godu/files"
 )
 
@@ -19,6 +20,10 @@ type Line struct {
 type Status struct {
 	Total    string
 	Selected string
+}
+
+type ReportOptions struct {
+	Icons bool
 }
 
 // ReportStatus reads through the folder structure and produces Status
@@ -53,6 +58,11 @@ func parentMarked(file *files.File, markedFiles *map[*files.File]struct{}) bool 
 
 // ReportFolder converts all subfiles into UI lines
 func ReportFolder(folder *files.File, markedFiles map[*files.File]struct{}) []Line {
+	return ReportFolderWithOptions(folder, markedFiles, ReportOptions{})
+}
+
+// ReportFolderWithOptions converts all subfiles into UI lines
+func ReportFolderWithOptions(folder *files.File, markedFiles map[*files.File]struct{}, options ReportOptions) []Line {
 	report := make([]Line, len(folder.Files))
 	for index, file := range folder.Files {
 		name := file.Name
@@ -65,11 +75,14 @@ func ReportFolder(folder *files.File, markedFiles map[*files.File]struct{}) []Li
 			marking = "*"
 		}
 		prefix := fmt.Sprintf("%s%s ", marking, formatBytes(file.Size))
+		if options.Icons {
+			prefix = fmt.Sprintf("%s%s ", prefix, iconForFile(file))
+		}
 		report[index] = Line{
 			Text:      []rune(prefix + name),
 			IsMarked:  isMarked,
 			IsDir:     file.IsDir,
-			NameStart: len([]rune(prefix)),
+			NameStart: runewidth.StringWidth(prefix),
 		}
 	}
 	return report
