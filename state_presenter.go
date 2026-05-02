@@ -40,7 +40,7 @@ func printOptions(state commands.State, s tcell.Screen) {
 		backCell.SetModel(newVisualStateWithTheme(backState, innerWidgetHeight, inactiveColumnTheme()))
 		back = backCell
 	} else {
-		back = views.NewText()
+		back = newBlankPane()
 	}
 	forthState, err := commands.Enter{}.Execute(state)
 	if err == nil {
@@ -48,7 +48,7 @@ func printOptions(state commands.State, s tcell.Screen) {
 		forthCell.SetModel(newVisualStateWithTheme(forthState, innerWidgetHeight, inactiveColumnTheme()))
 		forth = forthCell
 	} else {
-		forth = views.NewText()
+		forth = newBlankPane()
 	}
 
 	statusBar := views.NewSimpleStyledTextBar()
@@ -65,4 +65,28 @@ func printOptions(state commands.State, s tcell.Screen) {
 	inner.AddWidget(forth, 0.33)
 	outer.Draw()
 	s.Show()
+}
+
+type blankPaneModel struct{}
+
+func (blankPaneModel) GetCell(int, int) (rune, tcell.Style, []rune, int) {
+	return ' ', tcell.StyleDefault, nil, 1
+}
+
+func (blankPaneModel) GetBounds() (int, int) {
+	return 2, 2
+}
+
+func (blankPaneModel) SetCursor(int, int) {}
+
+func (blankPaneModel) GetCursor() (int, int, bool, bool) {
+	return 0, 0, false, false
+}
+
+func (blankPaneModel) MoveCursor(int, int) {}
+
+func newBlankPane() views.Widget {
+	pane := views.NewCellView()
+	pane.SetModel(blankPaneModel{})
+	return pane
 }
