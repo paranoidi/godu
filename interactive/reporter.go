@@ -8,8 +8,10 @@ import (
 
 // Line represents row of text in folder UI contains info about subfile
 type Line struct {
-	Text     []rune
-	IsMarked bool
+	Text      []rune
+	IsMarked  bool
+	IsDir     bool
+	NameStart int
 }
 
 // Status contain info about size of all files in current godu instance
@@ -62,9 +64,12 @@ func ReportFolder(folder *files.File, markedFiles map[*files.File]struct{}) []Li
 		if isMarked {
 			marking = "*"
 		}
+		prefix := fmt.Sprintf("%s%s ", marking, formatBytes(file.Size))
 		report[index] = Line{
-			Text:     []rune(fmt.Sprintf("%s%s %s", marking, formatBytes(file.Size), name)),
-			IsMarked: isMarked,
+			Text:      []rune(prefix + name),
+			IsMarked:  isMarked,
+			IsDir:     file.IsDir,
+			NameStart: len([]rune(prefix)),
 		}
 	}
 	return report

@@ -37,7 +37,7 @@ func printOptions(state commands.State, s tcell.Screen) {
 	backState, err := commands.GoBack{}.Execute(state)
 	if err == nil {
 		backCell := views.NewCellView()
-		backCell.SetModel(newVisualState(backState, innerWidgetHeight))
+		backCell.SetModel(newVisualStateWithTheme(backState, innerWidgetHeight, inactiveColumnTheme()))
 		back = backCell
 	} else {
 		back = views.NewText()
@@ -45,7 +45,7 @@ func printOptions(state commands.State, s tcell.Screen) {
 	forthState, err := commands.Enter{}.Execute(state)
 	if err == nil {
 		forthCell := views.NewCellView()
-		forthCell.SetModel(newVisualState(forthState, innerWidgetHeight))
+		forthCell.SetModel(newVisualStateWithTheme(forthState, innerWidgetHeight, inactiveColumnTheme()))
 		forth = forthCell
 	} else {
 		forth = views.NewText()

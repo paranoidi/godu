@@ -45,3 +45,120 @@ func TestGetCell(t *testing.T) {
 		}
 	}
 }
+
+func TestGetCellWithSectionTheme(t *testing.T) {
+	vs := visualState{
+		folders: []interactive.Line{
+			{Text: []rune("   80B d/"), IsMarked: false, IsDir: true, NameStart: 7},
+			{Text: []rune("World"), IsMarked: true},
+		},
+		selected:     1,
+		screenHeight: 5,
+		theme:        inactiveColumnTheme(),
+	}
+
+	tests := []struct {
+		x, y          int
+		expectedRune  rune
+		expectedStyle tcell.Style
+		expectedWidth int
+	}{
+		{0, 0, ' ', tcell.StyleDefault, 1},
+		{7, 0, 'd', tcell.StyleDefault.Foreground(tcell.ColorBlue), 1},
+		{0, 1, 'W', tcell.StyleDefault.Background(tcell.ColorDarkSlateGray).Foreground(tcell.ColorGreen), 1},
+	}
+
+	for _, tt := range tests {
+		r, style, _, width := vs.GetCell(tt.x, tt.y)
+		if r != tt.expectedRune {
+			t.Errorf("GetCell(%d, %d) = %c; want %c", tt.x, tt.y, r, tt.expectedRune)
+		}
+		if style != tt.expectedStyle {
+			t.Errorf("GetCell(%d, %d) style = %+v; want %+v", tt.x, tt.y, style, tt.expectedStyle)
+		}
+		if width != tt.expectedWidth {
+			t.Errorf("GetCell(%d, %d) width = %d; want %d", tt.x, tt.y, width, tt.expectedWidth)
+		}
+	}
+}
+
+func TestGetCellSelectedDirectoryUsesDirectoryColorForWholeRow(t *testing.T) {
+	vs := visualState{
+		folders: []interactive.Line{
+			{Text: []rune("   80B d/"), IsDir: true, NameStart: 7},
+		},
+		screenHeight: 5,
+		theme:        defaultColumnTheme(),
+	}
+
+	tests := []struct {
+		x, y          int
+		expectedRune  rune
+		expectedStyle tcell.Style
+		expectedWidth int
+	}{
+		{0, 0, ' ', tcell.StyleDefault.Background(tcell.ColorBlue).Foreground(tcell.ColorBlack), 1},
+		{7, 0, 'd', tcell.StyleDefault.Background(tcell.ColorBlue).Foreground(tcell.ColorBlack), 1},
+	}
+
+	for _, tt := range tests {
+		r, style, _, width := vs.GetCell(tt.x, tt.y)
+		if r != tt.expectedRune {
+			t.Errorf("GetCell(%d, %d) = %c; want %c", tt.x, tt.y, r, tt.expectedRune)
+		}
+		if style != tt.expectedStyle {
+			t.Errorf("GetCell(%d, %d) style = %+v; want %+v", tt.x, tt.y, style, tt.expectedStyle)
+		}
+		if width != tt.expectedWidth {
+			t.Errorf("GetCell(%d, %d) width = %d; want %d", tt.x, tt.y, width, tt.expectedWidth)
+		}
+	}
+}
+
+func TestGetCellInactiveSelectedDirectoryUsesInactiveBackground(t *testing.T) {
+	vs := visualState{
+		folders: []interactive.Line{
+			{Text: []rune("   80B d/"), IsDir: true, NameStart: 7},
+		},
+		screenHeight: 5,
+		theme:        inactiveColumnTheme(),
+	}
+
+	tests := []struct {
+		x, y          int
+		expectedRune  rune
+		expectedStyle tcell.Style
+		expectedWidth int
+	}{
+		{0, 0, ' ', tcell.StyleDefault.Background(tcell.ColorDarkSlateGray), 1},
+		{7, 0, 'd', tcell.StyleDefault.Background(tcell.ColorDarkSlateGray), 1},
+	}
+
+	for _, tt := range tests {
+		r, style, _, width := vs.GetCell(tt.x, tt.y)
+		if r != tt.expectedRune {
+			t.Errorf("GetCell(%d, %d) = %c; want %c", tt.x, tt.y, r, tt.expectedRune)
+		}
+		if style != tt.expectedStyle {
+			t.Errorf("GetCell(%d, %d) style = %+v; want %+v", tt.x, tt.y, style, tt.expectedStyle)
+		}
+		if width != tt.expectedWidth {
+			t.Errorf("GetCell(%d, %d) width = %d; want %d", tt.x, tt.y, width, tt.expectedWidth)
+		}
+	}
+}
+
+func TestGetCellMarkedDirectoryKeepsSelectedDirectoryBackground(t *testing.T) {
+	vs := visualState{
+		folders: []interactive.Line{
+			{Text: []rune("Hello"), IsMarked: true, IsDir: true},
+		},
+		screenHeight: 5,
+		theme:        defaultColumnTheme(),
+	}
+
+	_, style, _, _ := vs.GetCell(0, 0)
+	if style != tcell.StyleDefault.Background(tcell.ColorBlue).Foreground(tcell.ColorGreen) {
+		t.Errorf("GetCell(0, 0) style = %+v; want marked file color on selected directory background", style)
+	}
+}

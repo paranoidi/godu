@@ -12,9 +12,29 @@ type visualState struct {
 	selected       int
 	xbound, ybound int
 	screenHeight   int
+	theme          columnTheme
+}
+
+type columnTheme struct {
+	selectedBackground  tcell.Color
+	directoryForeground tcell.Color
+}
+
+func defaultColumnTheme() columnTheme {
+	return columnTheme{directoryForeground: tcell.ColorBlue}
+}
+
+func inactiveColumnTheme() columnTheme {
+	theme := defaultColumnTheme()
+	theme.selectedBackground = tcell.ColorDarkSlateGray
+	return theme
 }
 
 func newVisualState(state commands.State, screenHeight int) visualState {
+	return newVisualStateWithTheme(state, screenHeight, defaultColumnTheme())
+}
+
+func newVisualStateWithTheme(state commands.State, screenHeight int, theme columnTheme) visualState {
 	lines := interactive.ReportFolder(state.Folder, state.MarkedFiles)
 	xbound := 0
 	ybound := len(lines)
@@ -24,7 +44,14 @@ func newVisualState(state commands.State, screenHeight int) visualState {
 		}
 		lines[index] = line
 	}
-	return visualState{lines, state.Selected, xbound, ybound, screenHeight}
+	return visualState{
+		folders:      lines,
+		selected:     state.Selected,
+		xbound:       xbound,
+		ybound:       ybound,
+		screenHeight: screenHeight,
+		theme:        theme,
+	}
 }
 
 func (vs visualState) GetCell(x, y int) (rune, tcell.Style, []rune, int) {
@@ -42,10 +69,17 @@ func (vs visualState) GetCell(x, y int) (rune, tcell.Style, []rune, int) {
 		// shifting the index enables displaying selected folders that would be otherwise hidden bellow the screen
 		shiftedIndex += vs.selected - vs.screenHeight
 	}
-	if shiftedIndex == vs.selected {
-		style = style.Reverse(true)
-	}
 	line := vs.folders[shiftedIndex]
+	isSelected := shiftedIndex == vs.selected
+	if isSelected {
+		if vs.theme.selectedBackground != tcell.ColorDefault {
+			style = style.Background(vs.theme.selectedBackground)
+		} else if line.IsDir && vs.theme.directoryForeground != tcell.ColorDefault {
+			style = style.Background(vs.theme.directoryForeground).Foreground(tcell.ColorBlack)
+		} else {
+			style = style.Reverse(true)
+		}
+	}
 	if line.IsMarked {
 		style = style.Foreground(tcell.ColorGreen)
 	}
@@ -54,6 +88,9 @@ func (vs visualState) GetCell(x, y int) (rune, tcell.Style, []rune, int) {
 	for _, r := range line.Text {
 		width := runewidth.RuneWidth(r)
 		if visualIndex == x {
+			if shouldColorDirectory(line, isSelected, visualIndex, vs.theme) {
+				style = style.Foreground(vs.theme.directoryForeground)
+			}
 			return r, style, nil, width
 		}
 		visualIndex += width
@@ -63,6 +100,14 @@ func (vs visualState) GetCell(x, y int) (rune, tcell.Style, []rune, int) {
 	}
 	return ' ', style, nil, 1
 }
+
+func shouldColorDirectory(line interactive.Line, isSelected bool, visualIndex int, theme columnTheme) bool {
+	if !line.IsDir || line.IsMarked || theme.directoryForeground == tcell.ColorDefault {
+		return false
+	}
+	return !isSelected && visualIndex >= line.NameStart
+}
+
 func (vs visualState) GetBounds() (int, int) {
 	return vs.xbound, vs.ybound
 }

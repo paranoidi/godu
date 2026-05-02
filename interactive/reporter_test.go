@@ -18,8 +18,8 @@ func TestReportFolder(t *testing.T) {
 	)
 	marked[folder.Files[0]] = struct{}{}
 	expected := []Line{
-		{Text: []rune("* 100B c"), IsMarked: true},
-		{Text: []rune("   80B d/")},
+		{Text: []rune("* 100B c"), IsMarked: true, NameStart: 7},
+		{Text: []rune("   80B d/"), IsDir: true, NameStart: 7},
 	}
 	testFolderAgainstOutput(folder, marked, expected, t)
 }
@@ -28,7 +28,7 @@ func TestPrintsEmptyDir(t *testing.T) {
 	marked := make(map[*files.File]struct{})
 	folder := files.NewTestFolder("", files.NewTestFolder("a"))
 	expected := []Line{
-		{Text: []rune("    0B a/")},
+		{Text: []rune("    0B a/"), IsDir: true, NameStart: 7},
 	}
 	testFolderAgainstOutput(folder, marked, expected, t)
 }
@@ -42,10 +42,10 @@ func TestFiveCharSize(t *testing.T) {
 		files.NewTestFile("one1", 1000),
 	)
 	ex := []Line{
-		{Text: []rune("    1B o")},
-		{Text: []rune("   10B on")},
-		{Text: []rune("  100B one")},
-		{Text: []rune(" 1000B one1")},
+		{Text: []rune("    1B o"), NameStart: 7},
+		{Text: []rune("   10B on"), NameStart: 7},
+		{Text: []rune("  100B one"), NameStart: 7},
+		{Text: []rune(" 1000B one1"), NameStart: 7},
 	}
 	testFolderAgainstOutput(folder, marked, ex, t)
 }
@@ -61,12 +61,12 @@ func TestReportingUnits(t *testing.T) {
 		files.NewTestFile("P", 1125899906842624),
 	)
 	ex := []Line{
-		{Text: []rune("    1B B")},
-		{Text: []rune("    1K K")},
-		{Text: []rune("    1M M")},
-		{Text: []rune("    1G G")},
-		{Text: []rune("    1T T")},
-		{Text: []rune("    1P P")},
+		{Text: []rune("    1B B"), NameStart: 7},
+		{Text: []rune("    1K K"), NameStart: 7},
+		{Text: []rune("    1M M"), NameStart: 7},
+		{Text: []rune("    1G G"), NameStart: 7},
+		{Text: []rune("    1T T"), NameStart: 7},
+		{Text: []rune("    1P P"), NameStart: 7},
 	}
 	testFolderAgainstOutput(folder, marked, ex, t)
 }
